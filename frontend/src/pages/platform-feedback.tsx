@@ -174,19 +174,45 @@ function Scope({
 }
 
 function Thumbnail({ file, remove }: { file: File; remove: () => void }) {
-  const [url, setUrl] = useState<string>();
+  const preview = useRef<HTMLCanvasElement>(null);
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
-    const src = URL.createObjectURL(file);
-    setUrl(src);
-    return () => URL.revokeObjectURL(src);
+    let active = true;
+    setUnavailable(false);
+    async function draw() {
+      const bitmap = await createImageBitmap(file);
+      try {
+        const canvas = preview.current;
+        if (!active || !canvas) return;
+        const scale = Math.min(160 / bitmap.width, 128 / bitmap.height, 1);
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("图片预览不可用");
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      } finally {
+        bitmap.close();
+      }
+    }
+    draw().catch(() => {
+      if (active) setUnavailable(true);
+    });
+    return () => { active = false; };
   }, [file]);
   return (
     <div className="relative">
-      <img
-        src={url}
-        alt={file.name}
-        className="h-16 w-20 rounded-md border object-cover"
-      />
+      {unavailable ? (
+        <span role="img" aria-label={file.name} className="block h-16 w-20 truncate text-xs">
+          {file.name}
+        </span>
+      ) : (
+        <canvas
+          ref={preview}
+          role="img"
+          aria-label={file.name}
+          className="h-16 w-20 rounded-md border object-cover"
+        />
+      )}
       <button
         type="button"
         onClick={remove}

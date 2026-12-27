@@ -58,7 +58,7 @@
 @media(max-width:600px){.rt-period{grid-template-columns:1fr}.rt-section{margin:22px 0}.rt-proof{padding:10px}.rt-proof header{flex-direction:column;gap:6px}.report-task-snapshot{padding:10px}.report-task-snapshot>header{flex-direction:column}.report-task-dialog form{padding:18px}}
 
 .rt-upload-zone.drag-over,.rt-upload-zone:focus-within{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);outline:2px solid var(--primary);outline-offset:2px}
-.rt-pending-images{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.rt-pending-images:empty{display:none}.rt-pending-images>div{position:relative;width:120px}.rt-pending-images img{width:120px;height:80px;object-fit:contain;border:1px solid var(--line);border-radius:5px}.rt-pending-images span{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt-pending-images button{position:absolute;right:2px;top:2px;background:var(--surface);width:24px;height:24px}
+.rt-pending-images{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.rt-pending-images:empty{display:none}.rt-pending-images>div{position:relative;width:120px}.rt-pending-images canvas{width:120px;height:80px;object-fit:contain;border:1px solid var(--line);border-radius:5px}.rt-pending-images span{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt-pending-images button{position:absolute;right:2px;top:2px;background:var(--surface);width:24px;height:24px}
 
 .rt-edit-table .rt-number-col{width:50px;white-space:nowrap}
 
@@ -86,7 +86,7 @@
 .rt-image-cell .rt-existing-images,.rt-image-cell .rt-pending-images{flex-wrap:nowrap;gap:5px;overflow-x:auto;max-width:100%;margin:5px 0 0;padding-bottom:3px}
 .rt-image-cell .rt-existing-images:empty,.rt-image-cell .rt-pending-images:empty{display:none}
 .rt-image-cell .rt-existing-images>div,.rt-image-cell .rt-pending-images>div{width:52px;flex:0 0 52px;margin:0}
-.rt-image-cell .rt-existing-images img,.rt-image-cell .rt-pending-images img{width:52px;height:40px;border-radius:4px}
+.rt-image-cell .rt-existing-images img,.rt-image-cell .rt-pending-images canvas{width:52px;height:40px;border-radius:4px}
 .rt-image-cell .rt-proof .icon-button{width:16px;height:16px;font-size:12px;right:0;top:0}
 .rt-image-cell .rt-existing-images span,.rt-image-cell .rt-pending-images span{font-size:9px;line-height:1.4}
 .rt-view-table{min-width:650px}

@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let ctx=null,draft=null,record=null,ticket=0,dialog=null,imageCleanups=[],windowTimer=null,windowClock=null,saving=false;
+ let ctx=null,draft=null,record=null,ticket=0,dialog=null,windowTimer=null,windowClock=null,saving=false;
  const dateAtBeijing=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  function monday(value){const d=new Date(value+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
  function plans(text){return String(text||'').split('\n').filter(v=>v.trim()).map(title=>({title:title.replace(/^\s*(?:[-*•]|\d+[.、)）])\s*/, '').trim()}));}
@@ -20,7 +20,7 @@
    if(!(ctx.user.role==='teacher'&&record)&&draft){dialog.querySelector('#rt-submit').disabled=saving||!permitted;dialog.querySelector('#rt-submit').textContent=!same?'历史周报已锁定':!open?(now>Date.parse(current.closes_at)?'本期已截止':'未到提交时间'):record?'保存周报':'提交周报';}
   };update();windowTimer=setInterval(update,1000);
  }
- function reset(){clearInterval(windowTimer);windowTimer=null;windowClock=null;saving=false;imageCleanups.forEach(clean=>clean());imageCleanups=[];ticket++;ctx=null;draft=null;record=null;dialog?.remove();dialog=null;}
+ function reset(){clearInterval(windowTimer);windowTimer=null;windowClock=null;saving=false;ticket++;ctx=null;draft=null;record=null;dialog?.remove();dialog=null;}
  function open(context,item){
   reset();ctx=context;record=item||null;
   dialog=document.createElement('dialog');dialog.className='report-task-dialog';dialog.id='report-task-dialog';
@@ -87,16 +87,38 @@
    proof.innerHTML=`<header><strong class="rt-proof-title"></strong><span class="rt-proof-required"></span></header><div class="rt-existing-images"></div><input type="hidden" name="attachments" value="${esc(JSON.stringify(images))}"><label class="rt-upload-zone"><span>＋ 添加图片</span><small>拖入或选择文件</small><input type="file" name="attachments_files" accept="image/png,image/jpeg,image/gif,image/webp" multiple aria-label="任务成果图片"></label><div class="rt-pending-images"></div>`;
    function sync(){row.querySelector('.rt-status').dataset.status=row.querySelector('.rt-status').value;const completed=row.querySelector('.rt-status').value==='已完成',ongoing=row.querySelector('.rt-status').value==='进行中';row.querySelector('.rt-progress-label').hidden=!ongoing;row.querySelector('.rt-progress').required=ongoing;proof.querySelector('.rt-proof-required').textContent=completed?'* 必须配图':'选填';proof.classList.toggle('required',completed);proof.querySelector('[type=file]').required=completed&&!images.length;}
    function showImages(){proof.querySelector('[name=attachments]').value=JSON.stringify(images);proof.querySelector('.rt-existing-images').innerHTML=images.map((img,i)=>`<div><a href="/api/attachments/${encodeURIComponent(img.id)}" target="_blank" rel="noopener"><img src="/api/attachments/${encodeURIComponent(img.id)}" alt="${esc(img.filename)}"><span>${esc(img.filename)}</span></a><button type="button" class="icon-button" data-remove-image="${i}" aria-label="移除这张成果图片">×</button></div>`).join('');proof.querySelectorAll('[data-remove-image]').forEach(b=>b.onclick=()=>{images=images.filter((_,i)=>i!==Number(b.dataset.removeImage));showImages();sync()});}
-   const input=proof.querySelector('[type=file]'),zone=proof.querySelector('.rt-upload-zone');let pending=[],urls=[];
-   const cleanUrls=()=>{urls.forEach(url=>URL.revokeObjectURL(url));urls=[];};imageCleanups.push(cleanUrls);
-   function updateFiles(){const transfer=new DataTransfer();pending.forEach(file=>transfer.items.add(file));input.files=transfer.files;cleanUrls();proof.querySelector('.rt-pending-images').innerHTML=pending.map((file,i)=>{const url=URL.createObjectURL(file);urls.push(url);return `<div><img src="${url}" alt="${esc(file.name)}"><span>${esc(file.name)}</span><button type="button" class="icon-button" data-remove-pending="${i}" aria-label="移除待上传图片">×</button></div>`}).join('');proof.querySelectorAll('[data-remove-pending]').forEach(button=>button.onclick=()=>{pending=pending.filter((_,i)=>i!==Number(button.dataset.removePending));updateFiles()});zone.querySelector('small').textContent=pending.length?`${pending.length} 张待上传`:'拖入或选择文件';}
+   const input=proof.querySelector('[type=file]'),zone=proof.querySelector('.rt-upload-zone');let pending=[];
+   function updateFiles(){
+    const transfer=new DataTransfer();pending.forEach(file=>transfer.items.add(file));input.files=transfer.files;
+    const previews=proof.querySelector('.rt-pending-images');
+    previews.replaceChildren();
+    pending.forEach((file,i)=>{
+     const container=document.createElement('div'),preview=document.createElement('canvas');
+     const caption=document.createElement('span'),remove=document.createElement('button');
+     caption.textContent=file.name;preview.setAttribute('role','img');preview.setAttribute('aria-label',file.name);
+     remove.type='button';remove.className='icon-button';remove.dataset.removePending=String(i);
+     remove.setAttribute('aria-label','移除待上传图片');remove.textContent='×';
+     remove.onclick=()=>{pending.splice(i,1);updateFiles();};
+     container.append(preview,caption,remove);previews.append(container);
+     if(typeof createImageBitmap!=='function'){preview.hidden=true;return;}
+     createImageBitmap(file).then(bitmap=>{
+      try{
+       if(!preview.isConnected)return;
+       const scale=Math.min(240/bitmap.width,160/bitmap.height,1);
+       preview.width=Math.max(1,Math.round(bitmap.width*scale));preview.height=Math.max(1,Math.round(bitmap.height*scale));
+       preview.getContext('2d').drawImage(bitmap,0,0,preview.width,preview.height);
+      }finally{bitmap.close();}
+     }).catch(()=>{preview.hidden=true;});
+    });
+    zone.querySelector('small').textContent=pending.length?pending.length+' 张待上传':'拖入或选择文件';
+   }
    function acceptFiles(files){try{const added=[...files];validateImageFiles(added);const next=[...pending];added.forEach(file=>{if(!next.some(old=>old.name===file.name&&old.size===file.size&&old.lastModified===file.lastModified))next.push(file)});if(images.length+next.length>10)throw new Error('每项任务最多上传 10 张图片');pending=next;updateFiles();d.querySelector('#rt-error').textContent='';}catch(error){updateFiles();d.querySelector('#rt-error').textContent=error.message;}}
    input.onchange=e=>acceptFiles(e.target.files);
    zone.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();zone.classList.add('drag-over');if(e.dataTransfer)e.dataTransfer.dropEffect='copy'});
    zone.addEventListener('dragleave',e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('drag-over')});
    zone.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();zone.classList.remove('drag-over');acceptFiles(e.dataTransfer?.files||[])});
    row.querySelector('.rt-status').onchange=sync;row.querySelector('.rt-title').oninput=renumber;
-   row.querySelector('[data-rt-remove-row]')?.addEventListener('click',()=>{cleanUrls();row.remove();renumber()});
+   row.querySelector('[data-rt-remove-row]')?.addEventListener('click',()=>{row.remove();renumber()});
    row.querySelector('.rt-image-cell').append(proof);current.append(row);showImages();sync();renumber();
   }
   (draft.task_progress||[]).forEach(addCurrent);if(!current.children.length)addCurrent();

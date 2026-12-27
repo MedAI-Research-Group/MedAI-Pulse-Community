@@ -1064,7 +1064,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(length))
-        self.send_header("Content-Disposition", f'attachment; filename="{fallback}"; filename*=UTF-8\'\'{quote(safe_name, safe="")}')
+        disposition = f'attachment; filename="{fallback}"; filename*=UTF-8\'\'{quote(safe_name, safe="")}'
+        # Keep the final serialized header on one line, including for legacy names.
+        self.send_header("Content-Disposition", disposition.replace("\r", "").replace("\n", ""))
         self.send_header("Cache-Control", "private, no-store")
         self.send_security_headers()
         self.end_headers()
