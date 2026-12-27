@@ -1,0 +1,30 @@
+[
+  {
+    "release_key": "compute-shared-datasets-custom-spec-2026-12",
+    "version": "2026.12",
+    "title": "算力平台共享数据集与自定义容器规格",
+    "content": "- 管理员可在「数据集」按类别建文件夹、上传文件，并在线预览、编辑和整理数据。\n- 新建容器时可勾选整类或多个数据集。容器从 /datasets 只读访问所选数据，删除实例后数据集继续保留。\n- 新建容器可选预设规格或自定义规格。调整 CPU、内存、GPU 和磁盘参数时，平台会按剩余资源筛选主机。",
+    "audience": "admin"
+  },
+  {
+    "release_key": "compute-file-system-operations-dashboard-2026-12",
+    "version": "2026.12",
+    "title": "算力平台文件管理、系统运维与仪表盘详情",
+    "content": "- 在「实例管理 → 文件」在线文件管理器中浏览、预览和编辑容器 /data 工作区，容器停止时也可使用。\n- 管理员可在「系统」集中浏览宿主机文件，查看监控、进程、SSH 与磁盘等系统运维数据。\n- 悬停仪表盘的状态圆环查看负载、CPU、内存与磁盘明细。管理员还可查看占用最高的进程并跳转到管理页面。",
+    "audience": "admin"
+  },
+  {
+    "release_key": "compute-ssh-and-release-notes-admin",
+    "version": "2026.12",
+    "title": "容器 SSH 直连与更新公告管理",
+    "content": "- 新建容器时可设置独立的 SSH 密码。留空会自动生成，创建或重置后只显示一次。\n- 使用 SSH 跳板机的 inst-<ID> 用户名和容器密码，可直接进入运行中的容器。\n- 平台管理员可在「平台管理 → 更新公告」按受众发布更新，并查看已读进度。",
+    "audience": "admin"
+  },
+  {
+    "release_key": "compute-and-release-notes-student",
+    "version": "2026.12",
+    "title": "算力平台查看与个人更新日志",
+    "content": "- 从侧边栏「算力平台」进入只读页面，查看算力概况和自己的实例。\n- 在个人菜单中选择「更新日志」，回看面向你的已发布功能更新。",
+    "audience": "student"
+  }
+]

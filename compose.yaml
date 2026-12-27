@@ -1,0 +1,22 @@
+services:
+  zhixing:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ZHIXING_HOST: 0.0.0.0
+      ZHIXING_PORT: "${ZHIXING_PORT:-8765}"
+      ZHIXING_DB_PATH: "${ZHIXING_DB_PATH:-/data/zhixing.db}"
+      ZHIXING_ATTACHMENTS_PATH: "${ZHIXING_ATTACHMENTS_PATH:-/data/attachments}"
+    ports:
+      - "127.0.0.1:8765:${ZHIXING_PORT:-8765}"
+    volumes:
+      - zhixing-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  zhixing-data:

@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const context=vm.createContext({window:{}});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/report-tasks.js'),'utf8'),context);
+const ui=context.window.MedAIReportTasks;
+assert.equal(ui.monday('2027-01-03'),'2026-12-28');
+assert.equal(ui.monday('2027-01-04'),'2027-01-04');
+assert.deepEqual(Array.from(ui.plans('1. 补实验\n- 写作\n'),x=>x.title),['补实验','写作']);
+const html=ui.snapshot({source_week_start:'2026-12-28',task_progress:[{title:'<img onerror=alert(1)>',previous_progress:20,progress:100,note:'<script>bad</script>'},{title:'回复信',previous_progress:0,progress:40,note:'等待数据'}]});
+assert.match(html,/1 \/ 2 项完成/);
+assert.match(html,/任务状态/);assert.match(html,/详细进展/);
+assert.match(html,/&lt;img onerror=alert\(1\)&gt;/);
+assert.doesNotMatch(html,/<script>/);
+assert.match(html,/上期 20%/);assert.match(html,/已完成/);
+assert.equal(ui.nextView({next_tasks:[{title:'任务一'},{title:'任务二'}]}),'任务一\n任务二');
+assert.equal(ui.nextView({next:'历史计划'}),'历史计划');
+assert.equal(ui.validateImageFiles([{name:'result.png',type:'image/png',size:100}]),true);
+assert.equal(ui.validateImageFiles([{name:'photo.JPG',type:'',size:100}]),true);
+for(const file of [{name:'result.pdf',type:'application/pdf',size:100},{name:'fake.png',type:'application/pdf',size:100},{name:'empty.png',type:'image/png',size:0},{name:'large.png',type:'image/png',size:26*1024*1024}])assert.throws(()=>ui.validateImageFiles([file]));
+console.log('WEEKLY_TASK_SNAPSHOT_OK');
+
+const notice=ui.scheduleNotice({report_year:2026,week:1,week_start:'2026-11-02',week_end:'2026-11-08',opens_at:'2026-11-08T10:00:00+08:00',closes_at:'2026-11-09T15:00:00+08:00',is_open:false});
+assert.match(notice,/2026 年第 1 周/);assert.match(notice,/提交未开放/);
+assert.match(notice,/2026-11-08 10:00/);assert.match(notice,/2026-11-09 15:00/);
+assert.match(notice,/北京时间/);assert.equal(ui.scheduleNotice(null),'');
+console.log('REPORT_SCHEDULE_NOTICE_OK');

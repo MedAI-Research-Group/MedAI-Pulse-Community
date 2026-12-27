@@ -1,0 +1,22 @@
+[Unit]
+Description=Zhixing Research Group Platform
+After=network.target
+
+[Service]
+Type=simple
+User=zhixing
+Group=zhixing
+WorkingDirectory=/opt/zhixing/app
+EnvironmentFile=/etc/zhixing/zhixing.env
+ExecStart=/usr/bin/python3 /opt/zhixing/app/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/zhixing
+
+[Install]
+WantedBy=multi-user.target
+

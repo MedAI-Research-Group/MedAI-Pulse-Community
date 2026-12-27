@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedAI课题组</title>
+  <link rel="icon" type="image/png" href="assets/medai-logo.png?v=20261104">
+  <link rel="apple-touch-icon" href="assets/medai-logo.png?v=20261104">
+  <meta name="description" content="研究项目、成员、周报、成果与讨论预约的一体化本地管理系统">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="outputs.css">
+  <link rel="stylesheet" href="finance.css">
+  <link rel="stylesheet" href="resources.css">
+  <link rel="stylesheet" href="conferences.css">
+  <link rel="stylesheet" href="workspace.css?v=20261104">
+  <link rel="stylesheet" href="workbench.css?v=20261104">
+  <link rel="stylesheet" href="report-tasks.css?v=20261104">
+  <link rel="stylesheet" href="status-colors.css?v=20261104">
+  <link rel="stylesheet" href="select-controls.css?v=20261104">
+</head>
+<body>
+<section id="auth-screen" class="auth-screen">
+  <div class="auth-brand"><img class="medai-brand-logo" src="assets/medai-logo.png" alt="MedAI实验室图标" width="36" height="36"><b>MedAI课题组</b></div>
+  <div class="auth-layout">
+    <div class="auth-story"><small>RESEARCH, TOGETHER</small><h1>让每一次推进<br>都清晰可见</h1><p>连接成员、周报、导师反馈、研究成果与讨论预约，为研究小组建立可持续的协作节奏。</p><div class="auth-features"><span>✓ 多身份协作</span><span>✓ 周报批阅闭环</span><span>✓ 共享日程与预约</span><span>✓ 数据持久化与审计</span></div></div>
+    <form id="login-form" class="login-card">
+      <small>WELCOME BACK</small><h2>登录工作台</h2><p>使用研究组分配的账号继续</p>
+      <label>账号<input name="username" autocomplete="username" required placeholder="请输入账号"></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" required placeholder="请输入密码"></label>
+      <p id="login-error" class="login-error" role="alert"></p>
+      <button class="button primary" type="submit">登录</button>
+      <div class="registration-actions"><button class="button ghost" type="button" id="student-register-open">学生申请入组</button><button class="button ghost" type="button" id="teacher-register-open">教师注册课题组</button></div>
+      <div class="demo-accounts"><b>账号说明</b><span>学生凭课题组识别码申请，负责人审核后登录</span><span>教师申请由平台管理员审核，并自动建立独立课题组</span></div>
+      <p id="admin-contact" class="subtext hidden">平台问题联系管理员：<a id="admin-contact-link"></a></p>
+    </form>
+  </div>
+</section>
+
+<div id="app-shell" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="brand"><img class="medai-brand-logo" src="assets/medai-logo.png" alt="MedAI实验室图标" width="36" height="36"><div class="brand-copy"><b id="brand-name">MedAI课题组</b><small>Research workspace</small></div></div>
+    <nav id="nav" aria-label="主导航"></nav>
+    <div class="storage-card"><small>当前工作空间</small><strong id="storage-count">MedAI课题组</strong><span><i></i> 数据自动保存</span></div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebar-backdrop" aria-label="关闭导航" hidden></button>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-location"><button class="icon-button" id="sidebar-toggle" aria-label="切换导航" aria-controls="nav" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><span class="topbar-divider"></span><span class="workspace-label">工作空间</span><span class="breadcrumb-divider">/</span><span id="page-breadcrumb">总览</span></div>
+      <div class="top-actions">
+        <label class="global-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="global-search" type="search" placeholder="搜索当前页面…" aria-label="搜索当前数据"><kbd>/</kbd></label>
+        <button class="icon-button wb-reminder-button" id="reminder-button" aria-label="查看待办与截止提醒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="reminder-count"></b></button>
+        <button class="icon-button" id="theme-button" aria-label="切换深浅主题">◐</button>
+        <details class="user-menu" id="user-menu"><summary aria-label="打开个人菜单"><div class="avatar" id="user-avatar">王</div></summary><div class="user-dropdown"><div class="user-menu-heading"><strong id="user-menu-name"></strong><small id="user-menu-role"></small></div><button id="edit-profile">个人资料</button><button id="change-password">修改密码</button><button id="logout-button">退出登录</button></div></details>
+      </div>
+    </header>
+    <div class="page-heading"><div><h1 id="page-title">研究工作总览</h1><p id="page-description">课题组的研究进展、待办与协作动态。</p></div><small id="today"></small></div>
+    <section id="page" aria-live="polite"></section>
+  </main>
+</div>
+
+<dialog id="record-dialog">
+  <form id="record-form" method="dialog">
+    <header><div><small id="dialog-eyebrow">NEW RECORD</small><h2 id="dialog-title">新增记录</h2></div><button type="button" class="icon-button" data-close aria-label="关闭">×</button></header>
+    <div id="form-fields" class="form-grid"></div>
+    <footer><button type="button" class="button ghost" data-close>取消</button><button type="submit" class="button primary">保存记录</button></footer>
+  </form>
+</dialog>
+
+<dialog id="student-register-dialog">
+  <form id="student-register-form" method="dialog">
+    <header><div><small>STUDENT ONBOARDING</small><h2>学生申请加入课题组</h2></div><button type="button" class="icon-button" data-student-register-close aria-label="关闭">×</button></header>
+    <p class="subtext">请向课题组负责人获取六位识别码。提交后需由负责人审核，审核通过前不能登录。</p>
+    <div class="form-grid">
+      <div class="field"><label>登录账号（学号） *</label><input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{2,31}" autocomplete="username"><small class="username-status" data-username-status></small></div>
+      <div class="field"><label>姓名 *</label><input name="name" maxlength="60" required></div>
+      <div class="field"><label>课题组识别码 *</label><input name="join_code" minlength="6" maxlength="6" required autocomplete="off" placeholder="例如 A7K9Q2"></div>
+      <div class="field"><label>联系邮箱</label><input name="email" type="email" maxlength="160"></div>
+      <div class="field full"><label>登录密码（至少 8 位，含字母和数字/符号）*</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+    </div>
+    <p id="student-register-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-student-register-close>取消</button><button type="submit" class="button primary">提交入组申请</button></footer>
+  </form>
+</dialog>
+
+<dialog id="teacher-register-dialog">
+  <form id="teacher-register-form" method="dialog">
+    <header><div><small>TEACHER ONBOARDING</small><h2>教师注册申请</h2></div><button type="button" class="icon-button" data-register-close aria-label="关闭">×</button></header>
+    <p class="subtext">为保护研究组数据，教师账号提交后需由现有管理员审批。</p>
+    <div class="form-grid">
+      <div class="field"><label>登录账号 *</label><input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,31}" autocomplete="username"><small class="username-status" data-username-status></small></div>
+      <div class="field"><label>姓名 *</label><input name="name" required></div>
+      <div class="field"><label>课题组名称 *</label><input name="group_name" required placeholder="例如：智能医学影像实验室"></div>
+      <div class="field"><label>学校 / 机构 *</label><input name="institution" required></div>
+      <div class="field"><label>工作邮箱 *</label><input name="email" type="email" required></div>
+      <div class="field full"><label>登录密码（至少 8 位，含字母和数字/符号）*</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+    </div>
+    <p id="teacher-register-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-register-close>取消</button><button type="submit" class="button primary">提交审核</button></footer>
+  </form>
+</dialog>
+
+<dialog id="group-settings-dialog">
+  <form id="group-settings-form" method="dialog">
+    <header><div><small>RESEARCH GROUP</small><h2>课题组设置</h2></div><button type="button" class="icon-button" data-group-close aria-label="关闭">×</button></header>
+    <div class="form-grid">
+      <div class="field full"><label>课题组名称 *</label><input name="name" maxlength="80" required></div>
+      <div class="field full"><label>当前识别码</label><div class="group-code-preview" id="group-code-preview"></div><small class="subtext">仅发送给确认要加入本组的成员。重新生成后，旧识别码立即失效。</small></div>
+      <label class="check field full"><input name="regenerate_code" type="checkbox"> 重新生成识别码</label>
+    </div>
+    <p id="group-settings-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-group-close>取消</button><button type="submit" class="button primary">保存设置</button></footer>
+  </form>
+</dialog>
+
+<dialog id="announcement-popup" class="announcement-popup">
+  <div class="announcement-popup-body">
+    <header><div><small id="announcement-popup-level">课题组公告</small><h2 id="announcement-popup-title">最新公告</h2></div><button type="button" class="icon-button" data-announcement-popup-close aria-label="关闭">×</button></header>
+    <p id="announcement-popup-meta" class="subtext"></p>
+    <div id="announcement-popup-content" class="announcement-popup-content"></div>
+    <footer><button type="button" class="button primary" data-announcement-popup-close>我已阅读</button></footer>
+  </div>
+</dialog>
+
+<dialog id="import-dialog">
+  <form id="import-form" method="dialog">
+    <header><div><small>IMPORT DATA</small><h2>导入数据</h2></div><button type="button" class="icon-button" data-import-close aria-label="关闭">×</button></header>
+    <div class="import-box">
+      <label for="import-file"><b>选择 .json 文件</b><span>支持平台导出的完整备份或当前栏目数据。</span></label>
+      <input id="import-file" type="file" accept=".json" required>
+      <label class="check"><input id="replace-data" type="checkbox"> 导入前清空对应栏目</label>
+      <p id="import-preview">尚未选择文件</p>
+    </div>
+    <footer><button type="button" class="button ghost" data-import-close>取消</button><button type="submit" class="button primary">确认导入</button></footer>
+  </form>
+</dialog>
+
+<dialog id="password-dialog">
+  <form id="password-form" method="dialog">
+    <header><div><small>ACCOUNT SECURITY</small><h2>修改登录密码</h2></div><button type="button" class="icon-button" data-password-close aria-label="关闭">×</button></header>
+    <div class="form-grid"><div class="field full"><label>当前密码</label><input name="current_password" type="password" required autocomplete="current-password"></div><div class="field full"><label>新密码（至少 8 位）</label><input name="new_password" type="password" minlength="8" required autocomplete="new-password"></div></div>
+    <p id="password-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-password-close>取消</button><button type="submit" class="button primary">更新密码</button></footer>
+  </form>
+</dialog>
+
+<dialog id="profile-dialog">
+  <form id="profile-form" method="dialog">
+    <header><div><small>PERSONAL PROFILE</small><h2>编辑个人资料</h2></div><button type="button" class="icon-button" data-profile-close aria-label="关闭">×</button></header>
+    <p class="subtext">账号与身份由管理员维护；以下资料可由你随时更新。</p>
+    <div class="form-grid">
+      <div class="field"><label>姓名 *</label><input name="name" maxlength="60" required></div>
+      <div class="field"><label>职称 / 年级</label><input name="title" maxlength="80" placeholder="教授、博士二年级等"></div>
+      <div class="field"><label>学校 / 机构</label><input name="institution" maxlength="120"></div>
+      <div class="field"><label>研究方向</label><input name="research_area" maxlength="160"></div>
+      <div class="field"><label>联系邮箱</label><input name="email" type="email" maxlength="160"></div>
+      <div class="field"><label>联系电话</label><input name="phone" maxlength="40"></div>
+      <div class="field full"><label>头像链接</label><input name="avatar_url" type="url" maxlength="500" placeholder="https://..."></div>
+      <div class="field full"><label>个人简介</label><textarea name="bio" maxlength="1000" placeholder="介绍研究兴趣、当前课题或合作方向"></textarea></div>
+    </div>
+    <p id="profile-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-profile-close>取消</button><button type="submit" class="button primary">保存资料</button></footer>
+  </form>
+</dialog>
+
+<dialog id="member-group-dialog">
+  <form id="member-group-form">
+    <header><div><small>MEMBER GROUPS</small><h2>设置成员分组</h2></div><button type="button" class="icon-button" data-member-group-close aria-label="关闭分组设置">×</button></header>
+    <p id="member-group-count" class="member-group-hint"></p>
+    <div class="field"><label for="member-group-name">所属小组</label><input id="member-group-name" name="group" maxlength="40" list="member-group-options" placeholder="输入新组名，或选择已有小组" autocomplete="off"><datalist id="member-group-options"></datalist><small class="subtext">例如：医学影像组、大模型组、研一组。留空保存可将成员移出小组。每位成员归属一个小组。</small></div>
+    <p id="member-group-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-member-group-close>取消</button><button type="submit" class="button primary" id="member-group-save">保存分组</button></footer>
+  </form>
+</dialog>
+
+<dialog id="account-roles-dialog">
+  <form id="account-roles-form">
+    <header><div><small>ACCOUNT IDENTITIES</small><h2>设置账号身份</h2></div><button type="button" class="icon-button" data-account-roles-close aria-label="关闭身份设置">×</button></header>
+    <p id="account-roles-name"></p>
+    <p class="subtext">基础身份：<strong id="account-base-role"></strong>。附加身份可以与基础身份同时使用。</p>
+    <label class="identity-option"><input type="checkbox" name="finance">财务管理</label>
+    <p class="subtext">勾选后可查看、登记、修改、删除和导出本课题组的报销台账。教师或管理员也需添加此身份才能访问财务页面。</p>
+    <p id="account-roles-error" class="login-error" role="alert"></p>
+    <footer><button type="button" class="button ghost" data-account-roles-close>取消</button><button type="submit" class="button primary">保存身份</button></footer>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="outputs.js"></script>
+<script src="finance.js"></script>
+<script src="resources.js"></script>
+<script src="conferences.js"></script>
+<script src="workbench.js"></script>
+<script src="report-tasks.js"></script>
+<script src="app.js"></script>
+<script src="select-controls.js?v=20261104"></script>
+</body>
+</html>

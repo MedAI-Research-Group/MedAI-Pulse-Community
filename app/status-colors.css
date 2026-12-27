@@ -1,0 +1,50 @@
+/* One semantic palette for status badges and editable status controls. */
+:root {
+  --status-green-fg:#166534; --status-green-bg:#f0fdf4; --status-green-border:#bbf7d0;
+  --status-blue-fg:#1d4ed8; --status-blue-bg:#eff6ff; --status-blue-border:#bfdbfe;
+  --status-amber-fg:#92400e; --status-amber-bg:#fffbeb; --status-amber-border:#fde68a;
+  --status-orange-fg:#9a3412; --status-orange-bg:#fff7ed; --status-orange-border:#fed7aa;
+  --status-purple-fg:#6d28d9; --status-purple-bg:#f5f3ff; --status-purple-border:#ddd6fe;
+  --status-red-fg:#b91c1c; --status-red-bg:#fef2f2; --status-red-border:#fecaca;
+  --status-gray-fg:#52525b; --status-gray-bg:#f4f4f5; --status-gray-border:#d4d4d8;
+}
+[data-theme="dark"] {
+  --status-green-fg:#86efac; --status-green-bg:#142c21; --status-green-border:#28533a;
+  --status-blue-fg:#93c5fd; --status-blue-bg:#15263e; --status-blue-border:#2c4770;
+  --status-amber-fg:#fde68a; --status-amber-bg:#332a16; --status-amber-border:#62501e;
+  --status-orange-fg:#fdba74; --status-orange-bg:#37251b; --status-orange-border:#6c4026;
+  --status-purple-fg:#c4b5fd; --status-purple-bg:#29203e; --status-purple-border:#514075;
+  --status-red-fg:#fca5a5; --status-red-bg:#381e23; --status-red-border:#70323c;
+  --status-gray-fg:#d4d4d8; --status-gray-bg:#27272a; --status-gray-border:#52525b;
+}
+[data-status] {--state-fg:var(--status-gray-fg);--state-bg:var(--status-gray-bg);--state-border:var(--status-gray-border)}
+:is([data-status="已完成"],[data-status="已批阅"],[data-status="已确认"],[data-status="已到账"],[data-status="发表"],[data-status="已发表"],[data-status="授权"],[data-status="已授权"],[data-status="登记完成"],[data-status="录用"],[data-status="已接收"],[data-status="低"]) {
+  --state-fg:var(--status-green-fg);--state-bg:var(--status-green-bg);--state-border:var(--status-green-border);
+}
+:is([data-status="进行中"],[data-status="开发中"],[data-status="实验与分析"],[data-status="撰写"],[data-status="已投稿"],[data-status="已提交"],[data-status="提交申请"],[data-status="提交登记"],[data-status="在岗"]) {
+  --state-fg:var(--status-blue-fg);--state-bg:var(--status-blue-bg);--state-border:var(--status-blue-border);
+}
+:is([data-status="待批阅"],[data-status="待确认"],[data-status="待投稿"],[data-status="材料准备"],[data-status="材料撰写"],[data-status="技术交底"],[data-status="待到账"],[data-status="讨论中"],[data-status="中"]) {
+  --state-fg:var(--status-amber-fg);--state-bg:var(--status-amber-bg);--state-border:var(--status-amber-border);
+}
+:is([data-status="需修改"],[data-status="返修"],[data-status="补正"],[data-status="审查/补正"],[data-status="退回补充"]) {
+  --state-fg:var(--status-orange-fg);--state-bg:var(--status-orange-bg);--state-border:var(--status-orange-border);
+}
+:is([data-status="审稿中"],[data-status="导师审阅"],[data-status="内部审核"],[data-status="审核中"],[data-status="受理"]) {
+  --state-fg:var(--status-purple-fg);--state-bg:var(--status-purple-bg);--state-border:var(--status-purple-border);
+}
+:is([data-status="拒稿"],[data-status="已逾期"],[data-status="紧急"],[data-status="高"]) {
+  --state-fg:var(--status-red-fg);--state-bg:var(--status-red-bg);--state-border:var(--status-red-border);
+}
+:is(.badge,.out-stage,.status-label,select,.report-status)[data-status] {
+  color:var(--state-fg);background:var(--state-bg);border:1px solid var(--state-border);font-weight:500;
+}
+.status-label[data-status] {display:inline-flex;align-items:center;border-radius:5px;padding:3px 8px;font-size:12px;line-height:1.5}
+.report-status[data-status] span {color:var(--state-fg);background:var(--surface)}
+.report-status.active[data-status] {box-shadow:0 0 0 1px var(--state-border);font-weight:600}
+.report-status.active[data-status] span {background:var(--state-fg);color:var(--state-bg)}
+select[data-status] {color-scheme:inherit}
+select[data-status] option {color:var(--ink);background:var(--surface)}
+@media (forced-colors:active) {
+  :is(.badge,.out-stage,.status-label,select,.report-status)[data-status] {color:CanvasText;background:Canvas;border-color:CanvasText}
+}
